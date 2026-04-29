@@ -1,0 +1,97 @@
+#!/bin/bash
+
+FILE="trains.txt"
+
+# Create file if not exists
+touch $FILE
+
+while true
+do
+    echo "-----------------------------"
+    echo " Train Management System"
+    echo "-----------------------------"
+    echo "1. Add Train"
+    echo "2. View All Trains"
+    echo "3. Search Train"
+    echo "4. Update Train"
+    echo "5. Delete Train"
+    echo "6. Exit"
+    echo "Enter your choice: "
+    read ch
+
+    case $ch in
+
+    1)
+        echo "Enter Train Number: "
+        read tno
+
+        # Check duplicate
+        if grep -q "^$tno|" $FILE; then
+            echo "Train already exists!"
+        else
+            echo "Enter Train Name: "
+            read tname
+
+            echo "$tno|$tname" >> $FILE
+            echo "Train Added Successfully!"
+        fi
+        ;;
+
+    2)
+        echo "----- Train Records -----"
+        if [ -s $FILE ]; then
+            cat $FILE
+        else
+            echo "No records found!"
+        fi
+        ;;
+
+    3)
+        echo "Enter Train Number to search: "
+        read tno
+        grep "^$tno|" $FILE || echo "Record not found!"
+        ;;
+
+    4)
+        echo "Enter Train Number to update: "
+        read tno
+
+        if grep -q "^$tno|" $FILE; then
+            echo "Enter New Train Name: "
+            read tname
+
+            grep -v "^$tno|" $FILE > temp.txt
+            echo "$tno|$tname" >> temp.txt
+            mv temp.txt $FILE
+
+            echo "Record Updated!"
+        else
+            echo "Record not found!"
+        fi
+        ;;
+
+    5)
+        echo "Enter Train Number to delete: "
+        read tno
+
+        if grep -q "^$tno|" $FILE; then
+            grep -v "^$tno|" $FILE > temp.txt
+            mv temp.txt $FILE
+            echo "Record Deleted!"
+        else
+            echo "Record not found!"
+        fi
+        ;;
+
+    6)
+        echo "Exiting..."
+        break
+        ;;
+
+    *)
+        echo "Invalid Choice!"
+        ;;
+
+    esac
+
+done

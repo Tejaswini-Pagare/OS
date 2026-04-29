@@ -1,0 +1,101 @@
+#!/bin/bash
+
+FILE="students.txt"
+
+# Create file if not exists
+touch $FILE
+
+while true
+do
+    echo "-----------------------------"
+    echo " Student Management System"
+    echo "-----------------------------"
+    echo "1. Add Student"
+    echo "2. View All Students"
+    echo "3. Search Student"
+    echo "4. Update Student"
+    echo "5. Delete Student"
+    echo "6. Exit"
+    echo "Enter your choice: "
+    read ch
+
+    case $ch in
+
+    1)
+        echo "Enter Roll No: "
+        read roll
+
+        # Check duplicate
+        if grep -q "^$roll|" $FILE; then
+            echo "Student already exists!"
+        else
+            echo "Enter Name: "
+            read name
+            echo "Enter Marks: "
+            read marks
+
+            echo "$roll|$name|$marks" >> $FILE
+            echo "Student Added Successfully!"
+        fi
+        ;;
+
+    2)
+        echo "----- Student Records -----"
+        if [ -s $FILE ]; then
+            cat $FILE
+        else
+            echo "No records found!"
+        fi
+        ;;
+
+    3)
+        echo "Enter Roll No to search: "
+        read roll
+        grep "^$roll|" $FILE || echo "Record not found!"
+        ;;
+
+    4)
+        echo "Enter Roll No to update: "
+        read roll
+
+        if grep -q "^$roll|" $FILE; then
+            echo "Enter New Name: "
+            read name
+            echo "Enter New Marks: "
+            read marks
+
+            grep -v "^$roll|" $FILE > temp.txt
+            echo "$roll|$name|$marks" >> temp.txt
+            mv temp.txt $FILE
+
+            echo "Record Updated!"
+        else
+            echo "Record not found!"
+        fi
+        ;;
+
+    5)
+        echo "Enter Roll No to delete: "
+        read roll
+
+        if grep -q "^$roll|" $FILE; then
+            grep -v "^$roll|" $FILE > temp.txt
+            mv temp.txt $FILE
+            echo "Record Deleted!"
+        else
+            echo "Record not found!"
+        fi
+        ;;
+
+    6)
+        echo "Exiting..."
+        break
+        ;;
+
+    *)
+        echo "Invalid Choice!"
+        ;;
+
+    esac
+
+done
